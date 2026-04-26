@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#c47f17" />
+<title>Caça-Palavras Bíblico - Aprenda Brincando</title>
+<meta name="description" content="Caça-Palavras educativo com temas bíblicos e modernos. Uma jornada de aprendizado e diversão para todas as idades!" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Fraunces', 'serif'],
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+        },
+        colors: {
+          background: 'hsl(var(--background))',
+          foreground: 'hsl(var(--foreground))',
+          card: 'hsl(var(--card))',
+          primary: 'hsl(var(--primary))',
+          'primary-foreground': 'hsl(var(--primary-foreground))',
+          muted: 'hsl(var(--muted))',
+          'muted-foreground': 'hsl(var(--muted-foreground))',
+          accent: 'hsl(var(--accent))',
+          border: 'hsl(var(--border))',
+          success: 'hsl(var(--success))',
+        },
+        animation: {
+          'pop': 'pop .3s ease',
+          'scale-in': 'scaleIn .3s ease',
+          'slide-up': 'slideUp .35s ease',
+          'fade-in': 'fadeIn .25s ease',
+        },
+        keyframes: {
+          pop: { '0%': {transform:'scale(.85)'}, '60%':{transform:'scale(1.08)'}, '100%':{transform:'scale(1)'} },
+          scaleIn: { '0%': {opacity:0,transform:'scale(.95)'}, '100%':{opacity:1,transform:'scale(1)'} },
+          slideUp: { '0%': {opacity:0,transform:'translateY(12px)'}, '100%':{opacity:1,transform:'translateY(0)'} },
+          fadeIn: { '0%': {opacity:0}, '100%':{opacity:1} },
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --background: 38 40% 90%;
+    --foreground: 30 25% 18%;
+    --card: 40 35% 95%;
+    --primary: 35 78% 43%;
+    --primary-foreground: 40 50% 98%;
+    --muted: 38 25% 85%;
+    --muted-foreground: 30 12% 40%;
+    --accent: 210 55% 55%;
+    --border: 35 25% 75%;
+    --success: 142 65% 42%;
+  }
+  .dark {
+    --background: 28 18% 12%;
+    --foreground: 40 30% 92%;
+    --card: 28 15% 18%;
+    --primary: 38 80% 55%;
+    --primary-foreground: 28 18% 12%;
+    --muted: 28 12% 22%;
+    --muted-foreground: 40 15% 65%;
+    --accent: 210 65% 65%;
+    --border: 28 12% 28%;
+    --success: 142 55% 50%;
+  }
+  body { font-family: 'Inter', sans-serif; background: hsl(var(--background)); color: hsl(var(--foreground)); }
+  .font-display { font-family: 'Fraunces', serif; }
+  .card-game {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 1rem;
+    padding: 1rem;
+    box-shadow: 0 4px 20px -8px hsl(var(--primary) / 0.15);
+  }
+  .word-cell {
+    display: flex; align-items: center; justify-content: center;
+    background: hsl(var(--background));
+    border: 1.5px solid hsl(var(--border));
+    border-radius: .4rem;
+    color: hsl(var(--foreground));
+    cursor: pointer;
+    transition: transform .12s ease, background .15s ease, color .15s ease;
+    user-select: none;
+  }
+  .word-cell:hover { transform: scale(1.05); }
+  .word-cell-selected {
+    background: hsl(var(--primary) / 0.85) !important;
+    color: hsl(var(--primary-foreground)) !important;
+    border-color: hsl(var(--primary));
+  }
+  .word-cell-found {
+    background: hsl(var(--success)) !important;
+    color: white !important;
+    border-color: hsl(var(--success));
+  }
+  .word-item {
+    display: inline-flex; align-items: center;
+    padding: .35rem .7rem;
+    background: hsl(var(--muted));
+    color: hsl(var(--foreground));
+    border-radius: 999px;
+    font-weight: 600; font-size: .9rem;
+    transition: all .2s ease;
+  }
+  .word-item-found {
+    background: hsl(var(--success));
+    color: white;
+    text-decoration: line-through;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    padding: .6rem 1.1rem; border-radius: .6rem; font-weight: 600;
+    transition: all .15s ease; cursor: pointer; border: none; font-size: .95rem;
+  }
+  .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: hsl(var(--foreground)); border: 1.5px solid hsl(var(--border)); }
+  .btn-outline:hover { background: hsl(var(--muted)); }
+  .theme-card {
+    background: hsl(var(--card));
+    border: 2px solid hsl(var(--border));
+    border-radius: 1rem;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all .2s ease;
+    text-align: left;
+  }
+  .theme-card:hover { transform: translateY(-3px); border-color: hsl(var(--primary)); box-shadow: 0 10px 25px -10px hsl(var(--primary) / 0.3); }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
+  .switch { position: relative; width: 42px; height: 24px; background: hsl(var(--muted)); border-radius: 999px; cursor: pointer; transition: .2s; }
+  .switch.on { background: hsl(var(--primary)); }
+  .switch::after { content:''; position:absolute; top:2px; left:2px; width:20px; height:20px; background:white; border-radius:50%; transition: .2s; }
+  .switch.on::after { left: 20px; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<div id="app"></div>
+
+<script>
+/* ============== DADOS ============== */
+const themes = [
+  { id:'bible-books', name:'Livros da Bíblia', icon:'📘', description:'Encontre os nomes dos livros sagrados', category:'biblical',
+    words:['GENESIS','EXODO','LEVITICO','NUMEROS','JOSUE','JUIZES','RUTE','SAMUEL','REIS','ESDRAS','ESTER','SALMOS','ISAIAS','DANIEL','JONAS','MATEUS','MARCOS','LUCAS','JOAO','ATOS','ROMANOS','GALATAS','TIAGO','PEDRO','JUDAS'] },
+  { id:'bible-kings', name:'Reis da Bíblia', icon:'👑', description:'Descubra os nomes dos reis bíblicos', category:'biblical',
+    words:['SAUL','DAVI','SALOMAO','ROBOAO','ABIAS','ASA','JOSAFA','JOAS','UZIAS','ACAZ','JOSIAS','ACABE','JEU','HERODES'] },
+  { id:'prophets', name:'Profetas', icon:'🔥', description:'Encontre os mensageiros de Deus', category:'biblical',
+    words:['MOISES','SAMUEL','ELIAS','ELISEU','ISAIAS','DANIEL','JONAS','JOEL','AMOS','NAUM','AGEU','DEBORA','MIRIAM'] },
+  { id:'apostles', name:'Apóstolos', icon:'✝️', description:'Os discípulos de Jesus Cristo', category:'biblical',
+    words:['PEDRO','ANDRE','TIAGO','JOAO','FILIPE','TOME','MATEUS','TADEU','SIMAO','JUDAS','MATIAS','PAULO','SILAS','TITO','LUCAS','MARCOS','LIDIA'] },
+  { id:'biblical-cities', name:'Cidades Bíblicas', icon:'🏛️', description:'Lugares dos tempos bíblicos', category:'biblical',
+    words:['BELEM','NAZARE','JERICO','SAMARIA','SODOMA','NINIVE','EGITO','DAMASCO','CORINTO','EFESO','ROMA','ATENAS','HEBROM','BETEL','SINAI','TARSO'] },
+  { id:'education', name:'Educação', icon:'📚', description:'Termos do universo escolar', category:'modern',
+    words:['ESCOLA','ALUNO','LIVRO','CADERNO','APRENDER','ENSINAR','ESTUDO','LEITURA','ESCRITA','CIENCIA','PROVA','NOTA','DIPLOMA'] },
+  { id:'christian-values', name:'Valores Cristãos', icon:'💝', description:'Virtudes e princípios da fé', category:'modern',
+    words:['AMOR','FE','ESPERANCA','PERDAO','GRACA','BONDADE','ORACAO','LOUVOR','GRATIDAO','SERVICO','SALVACAO'] },
+  { id:'family', name:'Família', icon:'👨‍👩‍👧‍👦', description:'Laços que nos unem', category:'modern',
+    words:['PAI','MAE','FILHO','FILHA','IRMAO','IRMA','TIO','TIA','PRIMO','NETO','LAR','CASA','UNIAO','CUIDADO','AMOR'] },
+];
+
+const messages = [
+  "🎉 Parabéns! Você completou o desafio!",
+  "⭐ Muito bem! Continue aprendendo!",
+  "🏆 Excelente trabalho! Você é incrível!",
+  "✨ Fantástico! Sua dedicação é inspiradora!",
+  "🌟 Que Deus abençoe seu aprendizado!",
+  "🙏 Continue crescendo na sabedoria!",
+];
+
+/* ============== GERADOR ============== */
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const DIRS = {
+  'horizontal': {row:0,col:1},
+  'horizontal-reverse': {row:0,col:-1},
+  'vertical': {row:1,col:0},
+  'vertical-reverse': {row:-1,col:0},
+};
+
+function getRandomWords(theme, count=6) {
+  const pool = theme.words.filter(w => w.length>=3 && w.length<=10);
+  return pool.sort(()=>Math.random()-0.5).slice(0,count);
+}
+
+function generateGrid(words, size=12) {
+  const grid = Array.from({length:size},()=>Array(size).fill(''));
+  const placed = [];
+  const sorted = [...words].sort((a,b)=>b.length-a.length);
+  for (const word of sorted) {
+    const p = placeWord(grid,word,size);
+    if (p) placed.push(p);
+  }
+  for (let r=0;r<size;r++) for (let c=0;c<size;c++) if (!grid[r][c]) grid[r][c] = ALPHABET[Math.floor(Math.random()*26)];
+  return {grid,placed};
+}
+
+function placeWord(grid,word,size) {
+  const dirs = Object.keys(DIRS).sort(()=>Math.random()-0.5);
+  for (const d of dirs) {
+    const delta = DIRS[d];
+    const positions = [];
+    for (let r=0;r<size;r++) for (let c=0;c<size;c++) if (canPlace(grid,word,r,c,delta,size)) positions.push({r,c});
+    if (positions.length) {
+      const {r,c} = positions[Math.floor(Math.random()*positions.length)];
+      const cells = [];
+      for (let i=0;i<word.length;i++) {
+        const row=r+i*delta.row, col=c+i*delta.col;
+        grid[row][col]=word[i];
+        cells.push({row,col});
+      }
+      return {word,direction:d,cells};
+    }
+  }
+  return null;
+}
+
+function canPlace(grid,word,sr,sc,delta,size) {
+  for (let i=0;i<word.length;i++) {
+    const r=sr+i*delta.row, c=sc+i*delta.col;
+    if (r<0||r>=size||c<0||c>=size) return false;
+    if (grid[r][c]!=='' && grid[r][c]!==word[i]) return false;
+  }
+  return true;
+}
+
+function checkSelection(selected, placed) {
+  for (const p of placed) {
+    if (selected.length !== p.cells.length) continue;
+    const fwd = selected.every((c,i)=>c.row===p.cells[i].row && c.col===p.cells[i].col);
+    const rev = [...p.cells].reverse();
+    const bwd = selected.every((c,i)=>c.row===rev[i].row && c.col===rev[i].col);
+    if (fwd||bwd) return p;
+  }
+  return null;
+}
+
+function isValidLine(cells) {
+  if (cells.length<2) return true;
+  const dr = cells[1].row - cells[0].row;
+  const dc = cells[1].col - cells[0].col;
+  // só horizontal ou vertical
+  if (!((dr===0 && dc!==0) || (dc===0 && dr!==0))) return false;
+  for (let i=1;i<cells.length;i++) {
+    if (cells[i].row - cells[i-1].row !== dr) return false;
+    if (cells[i].col - cells[i-1].col !== dc) return false;
+  }
+  return true;
+}
+
+/* ============== ESTADO ============== */
+const state = {
+  screen: 'menu', // menu | game
+  theme: null,
+  timerEnabled: false,
+  dark: false,
+  // game
+  grid: [], words: [], placed: [],
+  foundWords: new Set(), foundCells: new Set(),
+  selected: [], selecting: false,
+  elapsed: 0, timerId: null,
+  complete: false, completionMessage: '',
+};
+
+function setDark(v) {
+  state.dark = v;
+  document.documentElement.classList.toggle('dark', v);
+  localStorage.setItem('cp-dark', v ? '1' : '0');
+}
+setDark(localStorage.getItem('cp-dark')==='1');
+
+function fmtTime(s) {
+  const m = Math.floor(s/60), sec = s%60;
+  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+
+/* ============== AÇÕES ============== */
+function startGame(theme) {
+  state.theme = theme;
+  const words = getRandomWords(theme,6);
+  const {grid,placed} = generateGrid(words,12);
+  state.grid = grid; state.words = words; state.placed = placed;
+  state.foundWords = new Set(); state.foundCells = new Set();
+  state.selected = []; state.selecting = false;
+  state.elapsed = 0; state.complete = false; state.completionMessage = '';
+  state.screen = 'game';
+  if (state.timerId) clearInterval(state.timerId);
+  if (state.timerEnabled) {
+    state.timerId = setInterval(()=>{ if (!state.complete) { state.elapsed++; updateTimer(); } },1000);
+  }
+  render();
+}
+
+function restartGame() { if (state.theme) startGame(state.theme); }
+
+function backToMenu() {
+  state.screen = 'menu';
+  if (state.timerId) { clearInterval(state.timerId); state.timerId=null; }
+  render();
+}
+
+function cellKey(r,c){ return r+'-'+c; }
+
+function selectCell(r,c) {
+  if (state.complete) return;
+  // evitar duplicado seguido
+  if (state.selected.some(s=>s.row===r && s.col===c)) return;
+  const next = [...state.selected, {row:r,col:c}];
+  if (!isValidLine(next)) return;
+  state.selected = next;
+  paintSelection();
+}
+
+function clearSelection() { state.selected = []; paintSelection(); }
+
+function endSelection() {
+  if (!state.selecting) return;
+  state.selecting = false;
+  if (state.selected.length<2) { clearSelection(); return; }
+  const found = checkSelection(state.selected, state.placed);
+  if (found && !state.foundWords.has(found.word)) {
+    state.foundWords.add(found.word);
+    found.cells.forEach(c=>state.foundCells.add(cellKey(c.row,c.col)));
+    state.selected = [];
+    if (state.foundWords.size === state.words.length) {
+      state.complete = true;
+      state.completionMessage = messages[Math.floor(Math.random()*messages.length)];
+      if (state.timerId) { clearInterval(state.timerId); state.timerId=null; }
+      render();
+      return;
+    }
+    renderGameOnly();
+  } else {
+    state.selected = [];
+    paintSelection();
+  }
+}
+
+/* ============== RENDER ============== */
+function render() {
+  const app = document.getElementById('app');
+  if (state.screen==='menu') app.innerHTML = renderMenu();
+  else app.innerHTML = renderGame();
+  attachHandlers();
+}
+
+function renderMenu() {
+  const biblical = themes.filter(t=>t.category==='biblical');
+  const modern = themes.filter(t=>t.category==='modern');
+  return `
+  <div class="min-h-screen p-4 md:p-8 animate-fade-in">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex justify-between items-start mb-6">
+        <div>
+          <h1 class="font-display text-3xl md:text-5xl font-bold text-foreground">📜 Caça-Palavras Bíblico</h1>
+          <p class="text-muted-foreground mt-2 text-sm md:text-base">Aprenda brincando — escolha um tema para começar</p>
+        </div>
+        <button id="darkToggle" class="btn btn-outline" title="Alternar tema">
+          ${state.dark ? '☀️' : '🌙'}
+        </button>
+      </div>
+
+      <div class="card-game mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="font-semibold">⏱️ Cronômetro</p>
+          <p class="text-sm text-muted-foreground">Ative para medir seu tempo</p>
+        </div>
+        <div id="timerSwitch" class="switch ${state.timerEnabled?'on':''}"></div>
+      </div>
+
+      <h2 class="font-display text-xl md:text-2xl font-semibold mb-3">📖 Temas Bíblicos</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+        ${biblical.map(t=>themeCard(t)).join('')}
+      </div>
+
+      <h2 class="font-display text-xl md:text-2xl font-semibold mb-3">💡 Outros Temas</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        ${modern.map(t=>themeCard(t)).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function themeCard(t) {
+  return `
+  <button class="theme-card animate-slide-up" data-theme="${t.id}">
+    <div class="text-3xl mb-2">${t.icon}</div>
+    <div class="font-display font-semibold text-lg">${t.name}</div>
+    <div class="text-sm text-muted-foreground mt-1">${t.description}</div>
+  </button>`;
+}
+
+function renderGame() {
+  return `
+  <div class="min-h-screen p-3 md:p-6 animate-fade-in">
+    <div class="max-w-6xl mx-auto">
+      <div class="card-game mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="backBtn" class="btn btn-outline">← Voltar</button>
+          <div>
+            <div class="font-display font-semibold text-lg flex items-center gap-2">${state.theme.icon} ${state.theme.name}</div>
+            <div class="text-xs text-muted-foreground">
+              <span id="progress">${state.foundWords.size} de ${state.words.length}</span> palavras encontradas
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          ${state.timerEnabled ? `<div class="px-3 py-2 rounded-lg bg-muted font-mono font-bold" id="timerDisp">⏱️ ${fmtTime(state.elapsed)}</div>` : ''}
+          <button id="restartBtn" class="btn btn-primary">🔄 Nova Rodada</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col lg:flex-row gap-4 items-start justify-center">
+        <div id="gridWrap" class="flex-shrink-0 animate-scale-in mx-auto">${renderGrid()}</div>
+        <div class="w-full lg:w-80 animate-slide-up">
+          <div class="card-game">
+            <h3 class="font-display font-semibold text-lg mb-3 flex items-center gap-2">📝 Palavras</h3>
+            <div id="wordList" class="flex flex-wrap gap-2">${renderWordList()}</div>
+          </div>
+          <div class="card-game mt-4">
+            <h3 class="font-display font-semibold text-lg mb-2 flex items-center gap-2">💡 Como Jogar</h3>
+            <ul class="text-sm text-muted-foreground space-y-1.5">
+              <li>• Clique e arraste para selecionar letras</li>
+              <li>• Palavras estão na horizontal ou vertical (em ambas direções)</li>
+              <li>• Encontre todas as ${state.words.length} palavras</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${state.complete ? renderModal() : ''}
+  </div>`;
+}
+
+function renderGrid() {
+  const size = state.grid.length;
+  const isMobile = window.innerWidth < 640;
+  const isTablet = window.innerWidth < 1024;
+  const maxCell = isMobile ? 38 : isTablet ? 44 : 50;
+  const avail = window.innerWidth - (isMobile ? 32 : 64);
+  const cell = Math.min(maxCell, avail/size);
+  const fs = Math.max(14, cell*0.55);
+  let html = `<div class="card-game inline-block select-none" style="touch-action:none">
+    <div id="grid" class="grid gap-0.5 sm:gap-1" style="grid-template-columns:repeat(${size},minmax(0,1fr))">`;
+  for (let r=0;r<size;r++) for (let c=0;c<size;c++) {
+    const k = cellKey(r,c);
+    const isFound = state.foundCells.has(k);
+    const isSel = state.selected.some(s=>s.row===r && s.col===c);
+    const cls = ['word-cell', isFound?'word-cell-found animate-pop':'', (isSel&&!isFound)?'word-cell-selected':''].join(' ');
+    html += `<div class="${cls}" data-cell data-row="${r}" data-col="${c}" style="width:${cell}px;height:${cell}px;font-size:${fs}px;font-weight:700">${state.grid[r][c]}</div>`;
+  }
+  html += `</div></div>`;
+  return html;
+}
+
+function renderWordList() {
+  return state.words.map(w=>{
+    const found = state.foundWords.has(w);
+    return `<div class="word-item ${found?'word-item-found animate-pop':''}">${found?'✓ ':''}${w}</div>`;
+  }).join('');
+}
+
+function renderModal() {
+  return `
+  <div class="modal-overlay animate-fade-in">
+    <div class="card-game max-w-md w-full animate-scale-in text-center">
+      <div class="text-5xl mb-3">🏆</div>
+      <h2 class="font-display text-2xl font-bold mb-2">${state.completionMessage}</h2>
+      ${state.timerEnabled?`<p class="text-muted-foreground mb-4">Seu tempo: <span class="font-bold text-primary">${fmtTime(state.elapsed)}</span></p>`:'<div class="mb-2"></div>'}
+      <div class="flex flex-col sm:flex-row gap-2 justify-center mt-4">
+        <button id="modalRestart" class="btn btn-primary">🔄 Jogar Novamente</button>
+        <button id="modalBack" class="btn btn-outline">📚 Trocar Tema</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============== ATUALIZAÇÕES PARCIAIS ============== */
+function paintSelection() {
+  document.querySelectorAll('[data-cell]').forEach(el=>{
+    const r = +el.dataset.row, c = +el.dataset.col;
+    const isFound = state.foundCells.has(cellKey(r,c));
+    const isSel = state.selected.some(s=>s.row===r && s.col===c);
+    el.classList.toggle('word-cell-selected', isSel && !isFound);
+  });
+}
+
+function updateTimer() {
+  const el = document.getElementById('timerDisp');
+  if (el) el.textContent = '⏱️ '+fmtTime(state.elapsed);
+}
+
+function renderGameOnly() {
+  document.getElementById('gridWrap').innerHTML = renderGrid();
+  document.getElementById('wordList').innerHTML = renderWordList();
+  document.getElementById('progress').textContent = `${state.foundWords.size} de ${state.words.length}`;
+  attachGridHandlers();
+}
+
+/* ============== HANDLERS ============== */
+function attachHandlers() {
+  if (state.screen==='menu') {
+    document.querySelectorAll('[data-theme]').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const t = themes.find(x=>x.id===b.dataset.theme);
+        startGame(t);
+      });
+    });
+    const sw = document.getElementById('timerSwitch');
+    sw.addEventListener('click',()=>{ state.timerEnabled = !state.timerEnabled; sw.classList.toggle('on',state.timerEnabled); });
+    document.getElementById('darkToggle').addEventListener('click',()=>{ setDark(!state.dark); render(); });
+  } else {
+    document.getElementById('backBtn').addEventListener('click',backToMenu);
+    document.getElementById('restartBtn').addEventListener('click',restartGame);
+    const mr = document.getElementById('modalRestart'); if (mr) mr.addEventListener('click',restartGame);
+    const mb = document.getElementById('modalBack'); if (mb) mb.addEventListener('click',backToMenu);
+    attachGridHandlers();
+  }
+}
+
+function attachGridHandlers() {
+  const grid = document.getElementById('grid');
+  if (!grid) return;
+  const cellAt = (x,y)=>{
+    const el = document.elementFromPoint(x,y);
+    if (el && el.hasAttribute && el.hasAttribute('data-cell')) return {r:+el.dataset.row,c:+el.dataset.col};
+    return null;
+  };
+  grid.addEventListener('mousedown',e=>{
+    const t = e.target.closest('[data-cell]'); if (!t) return;
+    state.selecting = true; state.selected = [];
+    selectCell(+t.dataset.row,+t.dataset.col);
+  });
+  grid.addEventListener('mouseover',e=>{
+    if (!state.selecting) return;
+    const t = e.target.closest('[data-cell]'); if (!t) return;
+    selectCell(+t.dataset.row,+t.dataset.col);
+  });
+  grid.addEventListener('touchstart',e=>{
+    const t = e.target.closest('[data-cell]'); if (!t) return;
+    e.preventDefault(); state.selecting = true; state.selected = [];
+    selectCell(+t.dataset.row,+t.dataset.col);
+  },{passive:false});
+  grid.addEventListener('touchmove',e=>{
+    if (!state.selecting) return;
+    e.preventDefault();
+    const touch = e.touches[0];
+    const c = cellAt(touch.clientX,touch.clientY);
+    if (c) selectCell(c.r,c.c);
+  },{passive:false});
+  grid.addEventListener('touchend',e=>{ e.preventDefault(); endSelection(); },{passive:false});
+}
+
+window.addEventListener('mouseup',()=>{ if (state.selecting) endSelection(); });
+window.addEventListener('resize',()=>{ if (state.screen==='game') { document.getElementById('gridWrap').innerHTML = renderGrid(); attachGridHandlers(); } });
+
+render();
+</script>
+</body>
+</html>
